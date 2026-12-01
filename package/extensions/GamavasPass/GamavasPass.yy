@@ -13,7 +13,7 @@
   "copyToTargets": 32,
   "description": "Sign in with Gamavas: player accounts, achievements and XP, and selling your game. HTML5 export.",
   "exportToGame": true,
-  "extensionVersion": "0.1.0",
+  "extensionVersion": "0.2.0",
   "files": [
     {
       "%Name": "",
@@ -224,6 +224,22 @@
           "hidden": false,
           "kind": 5,
           "name": "gamavas_purchase",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "1.0",
+          "returnType": 2
+        },
+        {
+          "%Name": "gamavas_access_token",
+          "argCount": 0,
+          "args": [
+            1
+          ],
+          "documentation": "/// @desc The player's access token, refreshed when needed. callback(result): result.value is the token; send it to your own server, which asks Gamavas who it belongs to (@gamavas/pass-server). Fails with signed_out.\r\n/// @param {function} callback",
+          "externalName": "gamavas_access_token",
+          "help": "gamavas_access_token(callback)",
+          "hidden": false,
+          "kind": 5,
+          "name": "gamavas_access_token",
           "resourceType": "GMExtensionFunction",
           "resourceVersion": "1.0",
           "returnType": 2

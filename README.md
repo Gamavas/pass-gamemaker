@@ -118,6 +118,10 @@ gamavas_init_ext("YOUR_CLIENT_ID", {
 - `network`
 - `not_initialized` (call `gamavas_init` first)
 
+## Your server
+
+If your game has a server, get the player's access token with `gamavas_access_token(function(_r) { if (_r.ok) send_to_server(_r.value); })`. Send it to your own server, which asks Gamavas who it belongs to with `@gamavas/pass-server`'s `verifyPlayer`. Never trust a player ID your game sends.
+
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).

@@ -7,7 +7,16 @@
 
 const __gamavas_pass = {
   DEFAULT_ISSUER: "https://gamavas.fun/api/auth",
-  METHODS: ["signIn", "signOut", "unlock", "achievements", "progress", "owns", "purchase"],
+  METHODS: [
+    "signIn",
+    "signOut",
+    "unlock",
+    "achievements",
+    "progress",
+    "owns",
+    "purchase",
+    "getAccessToken",
+  ],
   NEEDS_GESTURE: ["signIn", "purchase"],
   pass: null,
   initialized: false,
@@ -145,7 +154,12 @@ const __gamavas_pass = {
         } catch (e) {
           return fail(e);
         }
-        promise.then((value) => reply(true, shape(value), "", ""), fail);
+        promise.then((value) => {
+          // A call whose answer can be empty (the access token when signed out) fails instead.
+          if (value === null && method === "getAccessToken")
+            return fail({ code: "signed_out", message: "Sign the player in first." });
+          reply(true, shape(value), "", "");
+        }, fail);
       };
       if (self.NEEDS_GESTURE.includes(method)) self.onGesture(go);
       else go();
@@ -225,4 +239,8 @@ function gamavas_owns(callback) {
 
 function gamavas_purchase(callback) {
   __gamavas_pass.call("purchase", [], callback, (bought) => Boolean(bought));
+}
+
+function gamavas_access_token(callback) {
+  __gamavas_pass.call("getAccessToken", [], callback, (token) => String(token));
 }

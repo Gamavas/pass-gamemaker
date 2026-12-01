@@ -107,6 +107,7 @@ function page(behavior: Behavior = {}) {
           record("purchase", []);
           return behavior.purchase ? behavior.purchase() : true;
         },
+        getAccessToken: async () => (user ? "token-1" : null),
       };
       created.push(pass);
       return pass;
@@ -425,6 +426,21 @@ describe("achievements, progress and the store", () => {
   });
 });
 
+describe("access token", () => {
+  test("the token for your server, or signed_out", async () => {
+    const { gml } = await started({ user: PLAYER });
+    const cb = callback();
+    gml.gamavas_access_token(cb);
+    await flush();
+    expect(cb.result).toEqual({ gmlok: true, gmlvalue: "token-1", gmlerror: "", gmlmessage: "" });
+    gml.gamavas_sign_out(callback());
+    await flush();
+    gml.gamavas_access_token(cb);
+    await flush();
+    expect(cb.result).toMatchObject({ gmlok: false, gmlerror: "signed_out" });
+  });
+});
+
 describe("callbacks", () => {
   test("a script index works through GMS_API.get_function", async () => {
     const { gml } = await started();
@@ -452,7 +468,7 @@ describe("callbacks", () => {
   test("only the Gamavas client's own methods can be called", async () => {
     const { gml, pass } = await started();
     const cb = callback();
-    gml.__gp.call("getAccessToken", [], cb);
+    gml.__gp.call("signInWithRedirect", [], cb);
     expect(cb.result).toMatchObject({ gmlok: false, gmlerror: "bad_request" });
     expect(pass.calls).toHaveLength(0);
   });
