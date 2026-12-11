@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-06)
+
+- Items sold for Gams: `gamavas_items(callback)`, `gamavas_owns_item(key, callback)`, `gamavas_buy(key, quantity, callback)` (Gamavas's checkout, from a click or tap) and `gamavas_consume(key, quantity, callback)`. Define items on your app's **Items** page in Gamavas Creators.
+- Games are now bought with Gams.
+
 ## 0.2.0 (2026-12-01)
 
 - `gamavas_access_token(callback)`: the player's access token for your own server to verify with `@gamavas/pass-server` (`signed_out` when no one is signed in).

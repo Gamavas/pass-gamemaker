@@ -1,4 +1,4 @@
-# Gamavas Pass for GameMaker
+# Gamavas Passport for GameMaker
 
 Sign in with Gamavas for GameMaker games: player accounts, achievements and XP that carry across games, and selling your game.
 
@@ -12,13 +12,13 @@ Download `GamavasPass-<version>.yymps` from [Releases](https://github.com/Gamava
 
 ## 1. Connect your game
 
-At [developer.gamavas.fun](https://developer.gamavas.fun), connect your game listing. You get a client ID. It's public, so it's fine to put in your game.
+At [creators.gamavas.fun](https://creators.gamavas.fun), connect your game listing. You get a client ID. It's public, so it's fine to put in your game.
 
 Under **Where sign-in returns**, add the exact page your game runs on, e.g. `https://your-game.example/`. To test from GameMaker, also add the local address the HTML5 runner opens, e.g. `http://127.0.0.1:51264/`. Use your port, and nothing after `?` or `#`.
 
 ## 2. Sign players in
 
-Start Gamavas Pass once, for example in your first room's Create event:
+Start Gamavas Passport once, for example in your first room's Create event:
 
 ```gml
 gamavas_init("YOUR_CLIENT_ID");
@@ -59,7 +59,7 @@ To sign the player out of your game (not of Gamavas): `gamavas_sign_out(callback
 
 ## 3. Achievements and XP
 
-Add achievements to your app in the developer portal, then:
+Add achievements to your app in Gamavas Creators, then:
 
 ```gml
 gamavas_unlock("first-win", true, function(_r) {     // true: show the "Achievement unlocked" notice
@@ -82,7 +82,7 @@ Unlocking again is harmless. Achievements marked **server** in the portal can on
 
 ## 4. Paid games
 
-Set a price on your app's **Store** page in the developer portal, then:
+Set a price on your app's **Store** page in Gamavas Creators, then:
 
 ```gml
 gamavas_owns(function(_r) {
@@ -95,7 +95,30 @@ gamavas_purchase(function(_r) {
 });
 ```
 
-Players pay by card or with purchased Gamavas coins, and you get 90% of the price.
+Players pay with Gams, and you get 90% of the price.
+
+## 5. Items
+
+Sell items inside your game for Gams: skins, upgrades, potions. Define them on your app's **Items** page in [Gamavas Creators](https://creators.gamavas.fun). Gamavas shows the price and asks the player to confirm, so your game never takes Gams itself. You keep 90%.
+
+```gml
+gamavas_owns_item("gold-sword", function(result) {
+    if (result.ok && !result.value) show_buy_button = true;
+});
+
+// In a click or tap event: Gamavas's checkout is a popup.
+gamavas_buy("gold-sword", 1, function(result) {
+    if (result.ok && result.value) equip("gold-sword");
+});
+
+gamavas_consume("potion", 1, function(result) {
+    if (result.ok) potions = result.value; // how many are left
+});
+
+gamavas_items(function(result) { inventory = result.value; });
+```
+
+**Permanent** items are owned once; **consumable** ones stack (up to 99 per purchase) and your game uses them up. In test mode, items are free for you and your testers, in a separate test inventory. See [Selling items](https://docs.gamavas.fun/pass/items).
 
 ## Options
 

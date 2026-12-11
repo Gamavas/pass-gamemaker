@@ -1,7 +1,7 @@
 {
   "package_id": "fun.gamavas.pass",
-  "display_name": "Gamavas Pass",
-  "version": "0.2.0",
+  "display_name": "Gamavas Passport",
+  "version": "0.3.0",
   "package_type": "asset",
   "ide_version": "2022.0.1.0"
 }

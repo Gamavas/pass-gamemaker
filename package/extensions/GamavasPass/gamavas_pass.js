@@ -1,4 +1,4 @@
-// Gamavas Pass for GameMaker (HTML5 export). The Gamavas script (gamavas.fun/sdk/pass.js, added to
+// Gamavas Passport for GameMaker (HTML5 export). The Gamavas script (gamavas.fun/sdk/pass.js, added to
 // the page's <head> by the extension) does the work; these functions are what GML calls.
 //
 // Results reach GML through callbacks, as a struct: { ok, value, error, message }. GML structs in the
@@ -16,8 +16,11 @@ const __gamavas_pass = {
     "owns",
     "purchase",
     "getAccessToken",
+    "items",
+    "buy",
+    "consume",
   ],
-  NEEDS_GESTURE: ["signIn", "purchase"],
+  NEEDS_GESTURE: ["signIn", "purchase", "buy"],
   pass: null,
   initialized: false,
   started: false,
@@ -54,7 +57,7 @@ const __gamavas_pass = {
     try {
       fn(null, null, ...args);
     } catch (e) {
-      console.error("[Gamavas Pass] Error in your callback:", e);
+      console.error("[Gamavas Passport] Error in your callback:", e);
     }
   },
 
@@ -124,7 +127,7 @@ const __gamavas_pass = {
       // A remembered player counts as a change too, once.
       self.setPlayer(pass.user ?? null);
     } catch (e) {
-      console.warn("[Gamavas Pass] Couldn't load the Gamavas script.", e);
+      console.warn("[Gamavas Passport] Couldn't load the Gamavas script.", e);
     }
     self.started = true;
     self.ready = true;
@@ -181,7 +184,7 @@ function gamavas_init_ext(client_id, options) {
   if (self.initialized) return;
   const clientId = String(client_id ?? "").trim();
   if (!clientId) {
-    console.warn("[Gamavas Pass] gamavas_init needs your client ID.");
+    console.warn("[Gamavas Passport] gamavas_init needs your client ID.");
     return;
   }
   self.initialized = true;
@@ -239,6 +242,28 @@ function gamavas_owns(callback) {
 
 function gamavas_purchase(callback) {
   __gamavas_pass.call("purchase", [], callback, (bought) => Boolean(bought));
+}
+
+function gamavas_items(callback) {
+  __gamavas_pass.call("items", [], callback);
+}
+
+function gamavas_owns_item(key, callback) {
+  __gamavas_pass.call("items", [], callback, (items) =>
+    Array.isArray(items) ? items.some((i) => i.key === String(key) && i.quantity > 0) : false,
+  );
+}
+
+function gamavas_buy(key, quantity, callback) {
+  const count = Math.max(1, Math.floor(Number(quantity) || 1));
+  __gamavas_pass.call("buy", [String(key), { quantity: count }], callback, (bought) =>
+    Boolean(bought),
+  );
+}
+
+function gamavas_consume(key, quantity, callback) {
+  const count = Math.max(1, Math.floor(Number(quantity) || 1));
+  __gamavas_pass.call("consume", [String(key), count], callback, (left) => Number(left) || 0);
 }
 
 function gamavas_access_token(callback) {

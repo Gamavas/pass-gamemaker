@@ -11,9 +11,9 @@
   "author": "Gamavas",
   "classname": "",
   "copyToTargets": 32,
-  "description": "Sign in with Gamavas: player accounts, achievements and XP, and selling your game. HTML5 export.",
+  "description": "Sign in with Gamavas: player accounts, achievements and XP, and selling your game and items. HTML5 export.",
   "exportToGame": true,
-  "extensionVersion": "0.2.0",
+  "extensionVersion": "0.3.0",
   "files": [
     {
       "%Name": "",
@@ -28,7 +28,7 @@
           "args": [
             1
           ],
-          "documentation": "/// @desc Starts Gamavas Pass with your app's client ID from developer.gamavas.fun. Call once, e.g. in your first room's Create event. HTML5 export only.\r\n/// @param {string} client_id",
+          "documentation": "/// @desc Starts Gamavas Passport with your app's client ID from creators.gamavas.fun. Call once, e.g. in your first room's Create event. HTML5 export only.\r\n/// @param {string} client_id",
           "externalName": "gamavas_init",
           "help": "gamavas_init(client_id)",
           "hidden": false,
@@ -59,7 +59,7 @@
           "%Name": "gamavas_is_ready",
           "argCount": 0,
           "args": [],
-          "documentation": "/// @desc True once Gamavas Pass knows who's signed in (including after a full-page sign-in).\r\n/// @returns {bool}",
+          "documentation": "/// @desc True once Gamavas Passport knows who's signed in (including after a full-page sign-in).\r\n/// @returns {bool}",
           "externalName": "gamavas_is_ready",
           "help": "gamavas_is_ready()",
           "hidden": false,
@@ -224,6 +224,75 @@
           "hidden": false,
           "kind": 5,
           "name": "gamavas_purchase",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "1.0",
+          "returnType": 2
+        },
+        {
+          "%Name": "gamavas_items",
+          "argCount": 0,
+          "args": [
+            1
+          ],
+          "documentation": "/// @desc Gets your game's items with what the player holds. callback(result): result.value is an array of { key, name, description, iconUrl, priceGams, kind, onSale, quantity, owned }.\r\n/// @param {function} callback",
+          "externalName": "gamavas_items",
+          "help": "gamavas_items(callback)",
+          "hidden": false,
+          "kind": 5,
+          "name": "gamavas_items",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "1.0",
+          "returnType": 2
+        },
+        {
+          "%Name": "gamavas_owns_item",
+          "argCount": 0,
+          "args": [
+            1,
+            1
+          ],
+          "documentation": "/// @desc Checks whether the player holds an item. callback(result): result.value is true or false.\r\n/// @param {string} key\r\n/// @param {function} callback",
+          "externalName": "gamavas_owns_item",
+          "help": "gamavas_owns_item(key,callback)",
+          "hidden": false,
+          "kind": 5,
+          "name": "gamavas_owns_item",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "1.0",
+          "returnType": 2
+        },
+        {
+          "%Name": "gamavas_buy",
+          "argCount": 0,
+          "args": [
+            1,
+            2,
+            1
+          ],
+          "documentation": "/// @desc Opens Gamavas's checkout for an item (Gamavas shows the price in Gams and asks the player to confirm). Call from a click or tap. callback(result): result.value is true once they have it, false if closed.\r\n/// @param {string} key\r\n/// @param {real} quantity\r\n/// @param {function} callback",
+          "externalName": "gamavas_buy",
+          "help": "gamavas_buy(key,quantity,callback)",
+          "hidden": false,
+          "kind": 5,
+          "name": "gamavas_buy",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "1.0",
+          "returnType": 2
+        },
+        {
+          "%Name": "gamavas_consume",
+          "argCount": 0,
+          "args": [
+            1,
+            2,
+            1
+          ],
+          "documentation": "/// @desc Uses up some of a consumable the player holds. callback(result): result.value is how many are left. Fails with conflict if they don't have that many.\r\n/// @param {string} key\r\n/// @param {real} quantity\r\n/// @param {function} callback",
+          "externalName": "gamavas_consume",
+          "help": "gamavas_consume(key,quantity,callback)",
+          "hidden": false,
+          "kind": 5,
+          "name": "gamavas_consume",
           "resourceType": "GMExtensionFunction",
           "resourceVersion": "1.0",
           "returnType": 2

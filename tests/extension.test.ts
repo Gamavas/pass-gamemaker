@@ -58,6 +58,10 @@ function page(behavior: Behavior = {}) {
     create(options: Any) {
       const listeners = new Set<(p: Any) => void>();
       let user = behavior.user ?? null;
+      const inventory = [
+        { key: "gold-sword", name: "Gold sword", priceGams: 500, kind: "permanent", quantity: 0 },
+        { key: "potion", name: "Potion", priceGams: 50, kind: "consumable", quantity: 3 },
+      ];
       const set = (next: Any) => {
         user = next;
         for (const l of listeners) l(next);
@@ -108,6 +112,21 @@ function page(behavior: Behavior = {}) {
           return behavior.purchase ? behavior.purchase() : true;
         },
         getAccessToken: async () => (user ? "token-1" : null),
+        items: async () => inventory.map((i) => ({ ...i })),
+        buy: async (key: string, opts: Any) => {
+          record("buy", [key, opts]);
+          const found = inventory.find((i) => i.key === key);
+          if (found) found.quantity += opts?.quantity ?? 1;
+          return true;
+        },
+        consume: async (key: string, quantity: number) => {
+          record("consume", [key, quantity]);
+          const found = inventory.find((i) => i.key === key);
+          if (!found || found.quantity < quantity)
+            throw passError("conflict", "The player doesn't have that many.");
+          found.quantity -= quantity;
+          return found.quantity;
+        },
       };
       created.push(pass);
       return pass;
@@ -423,6 +442,43 @@ describe("achievements, progress and the store", () => {
     gml.gamavas_purchase(cb);
     await flush();
     expect(cb.result).toMatchObject({ gmlok: true, gmlvalue: false });
+  });
+});
+
+describe("items", () => {
+  test("the inventory comes back as an array of structs, and owns_item reads it", async () => {
+    const { gml } = await started({ user: PLAYER });
+    const list = callback();
+    gml.gamavas_items(list);
+    const sword = callback();
+    gml.gamavas_owns_item("gold-sword", sword);
+    const potion = callback();
+    gml.gamavas_owns_item("potion", potion);
+    await flush();
+    expect(list.result.gmlvalue[1]).toMatchObject({ gmlkey: "potion", gmlquantity: 3 });
+    expect(sword.result).toMatchObject({ gmlok: true, gmlvalue: false });
+    expect(potion.result).toMatchObject({ gmlok: true, gmlvalue: true });
+  });
+
+  test("buy opens the checkout inside the click; consume returns what's left", async () => {
+    const { gml, pass } = await started({ user: PLAYER });
+    const bought = callback();
+    gml.gamavas_buy("potion", 2, bought);
+    expect(pass.calls.at(-1)).toEqual({
+      method: "buy",
+      args: ["potion", { quantity: 2 }],
+      active: true,
+    });
+    await flush();
+    expect(bought.result).toMatchObject({ gmlok: true, gmlvalue: true });
+    const used = callback();
+    gml.gamavas_consume("potion", 4, used);
+    await flush();
+    expect(used.result).toMatchObject({ gmlok: true, gmlvalue: 1 });
+    const tooMany = callback();
+    gml.gamavas_consume("potion", 5, tooMany);
+    await flush();
+    expect(tooMany.result).toMatchObject({ gmlok: false, gmlerror: "conflict" });
   });
 });
 
